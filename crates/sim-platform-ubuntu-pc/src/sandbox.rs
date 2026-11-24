@@ -435,9 +435,11 @@ mod tests {
     }
     #[test]
     fn missing_bwrap_refuses_before_dispatch() {
+        // A regular executable cannot contain a child program.
+        let executable = std::env::current_exe().expect("test executable");
         let launcher = BwrapLauncher::new(
-            "/definitely/missing/bwrap".into(),
-            "/usr/bin/prlimit".into(),
+            executable.join("bwrap"),
+            executable,
             BTreeMap::new(),
             BTreeMap::new(),
         );
@@ -468,7 +470,7 @@ mod tests {
             BTreeMap::from([(ProgramRef::new("tool").unwrap(), executable)]),
             BTreeMap::from([("input".into(), PathBuf::from("/tmp"))]),
         );
-        let hostile = "$(cat /etc/shadow); nc 127.0.0.1 1";
+        let hostile = "$(printf first); printf second";
         let request = SandboxRequest::new(
             ProgramRef::new("tool").unwrap(),
             vec![ArgAtom::new(hostile).unwrap()],
