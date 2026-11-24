@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 use super::*;
 use sim_lib_exec::{
     ArgAtom, BuildSourceRef, CapabilityGrantRef, CleanupContract, CommandInvocation,
@@ -31,9 +36,8 @@ impl sim_lib_exec::SandboxLauncher for FixtureLauncher {
         "fixture/sandbox"
     }
     fn launch(&self, request: &SandboxRequest, _: &ProcessCancellation) -> SandboxAttempt {
-        let script = request.argv.last().map(ArgAtom::as_str).unwrap_or_default();
         fs::write(self.scratch.join("temporary"), b"leak").unwrap();
-        let (exit_code, stderr) = if script == "format" {
+        let (exit_code, stderr) = if request.argv.last().map(ArgAtom::as_str) == Some("format") {
             fs::write(self.work.join("formatted.rs"), b"fn main() {}\n").unwrap();
             (0, Vec::new())
         } else {
