@@ -4,7 +4,7 @@
     "executable": {
       "lock_sha256": "de3cf584352514646909797b8454326e8ba4d3d90bf87ed7c3592ae971073678",
       "package": "simdoc",
-      "source_sha256": "973f5e03ad72a70bee9ca7aff993326dfc52d0a4791425b67aa32e583aaa7120",
+      "source_sha256": "948b6397ad839653ec700158f6e7cb3a948d5a752647e835914891f5cbeff652",
       "version": "0.1.0"
     },
     "operation": "repo-contract --repo .",
