@@ -4522,19 +4522,19 @@ dependencies = [
 [[package]]
 name = "sim-lib-platform"
 version = "0.1.1"
-dependencies = [
- "sim-kernel",
- "sim-platform-core 0.2.0",
-]
-
-[[package]]
-name = "sim-lib-platform"
-version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f4e17c065416c3f05612458d1d0bef0fcd4d3782c83e4dc43e89cf56f06d457a"
 dependencies = [
  "sim-kernel",
  "sim-platform-core 0.2.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "sim-lib-platform"
+version = "0.1.2"
+dependencies = [
+ "sim-kernel",
+ "sim-platform-core 0.2.0",
 ]
 
 [[package]]
@@ -5549,7 +5549,7 @@ dependencies = [
  "sim-lib-pitch-serial",
  "sim-lib-pitch-set",
  "sim-lib-pitch-shapes",
- "sim-lib-platform 0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
+ "sim-lib-platform 0.1.1",
  "sim-lib-plugin-clap",
  "sim-lib-plugin-core",
  "sim-lib-plugin-vst3",
@@ -5632,20 +5632,9 @@ dependencies = [
 
 [[package]]
 name = "sim-platform-audio"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sim-audio-ports",
-]
-
-[[package]]
-name = "sim-platform-bootstrap"
-version = "0.2.0"
-dependencies = [
- "sha2",
- "sim-kernel",
- "sim-platform-core 0.2.0",
- "sim-run-loaders",
- "tempfile",
 ]
 
 [[package]]
@@ -5658,6 +5647,17 @@ dependencies = [
  "sim-kernel",
  "sim-platform-core 0.2.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "sim-run-loaders",
+]
+
+[[package]]
+name = "sim-platform-bootstrap"
+version = "0.2.1"
+dependencies = [
+ "sha2",
+ "sim-kernel",
+ "sim-platform-core 0.2.0",
+ "sim-run-loaders",
+ "tempfile",
 ]
 
 [[package]]
@@ -5923,7 +5923,7 @@ dependencies = [
  "sim-kernel",
  "sim-lib-net-http",
  "sim-lib-stream-host",
- "sim-platform-bootstrap 0.2.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "sim-platform-bootstrap 0.2.0",
  "sim-platform-core 0.2.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "sim-run-loaders",
 ]
