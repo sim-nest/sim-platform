@@ -17,7 +17,68 @@ pub use sim_platform_core::{
 use std::{ffi::OsString, path::PathBuf};
 
 pub use sim_platform_linux as linux;
+#[cfg(target_os = "linux")]
+mod administrative_installation;
+#[cfg(target_os = "linux")]
+mod boot_data;
 mod compute;
+#[cfg(target_os = "linux")]
+mod native_volume_contract;
+#[cfg(target_os = "linux")]
+mod service_custody;
+#[cfg(target_os = "linux")]
+mod service_start;
+#[cfg(target_os = "linux")]
+pub use service_start::{
+    RecordedProviderBoundAttestation, VerifiedProviderBoundNativeAcceptance,
+    VerifiedServiceStartProviderEvidence,
+};
+#[cfg(target_os = "linux")]
+mod journal_snapshot;
+#[cfg(target_os = "linux")]
+pub mod native_acceptance_diagnostic;
+#[cfg(target_os = "linux")]
+mod native_acceptance_verifier;
+#[cfg(target_os = "linux")]
+mod native_evidence;
+#[cfg(target_os = "linux")]
+pub use native_evidence::{
+    MAX_EVIDENCE_FILE_BYTES, open_evidence_directory, read_stable_evidence_file,
+    require_content_pinned_job, verify_native_specimen_directory,
+    verify_recorded_provider_bound_specimen_directory,
+};
+#[cfg(target_os = "linux")]
+mod post_terminal_evidence;
+#[cfg(target_os = "linux")]
+pub use journal_snapshot::{
+    VerifiedJournalArchive, archive_journal_snapshot, inspect_journal_snapshot,
+    verified_journal_snapshot, verify_journal_snapshot_archive,
+};
+#[cfg(target_os = "linux")]
+pub use native_acceptance_verifier::{
+    DOCS_FIELD, ExpectedBatchRuntime, NATIVE_POST_GATE_SITES, NativeAcceptanceClass,
+    OperationLocalCorpusDefinition, OperationLocalCorpusError, OperationLocalFormatterDefinition,
+    OperationLocalOwnerCommandDefinition, OperationLocalPostGateDefinition,
+    OperationLocalRefusalDefinition, OperationLocalSpecimenExpectation, OperationLocalSpecimenRole,
+    OperationLocalStopDefinition, OperationLocalStopRole, OperationLocalVerifiedFact,
+    PENDING_POST_GATE_SITES, PendingPostGateMember, RecordedEntryRuntime, VALIDATION_FIELD,
+    VerifiedNativeAcceptance, VerifiedNativeJob, VerifiedOperationLocalCorpus,
+    VerifiedOperationLocalFactWitness, VerifiedOperationLocalSpecimenBinding,
+    VerifiedPostGateWitness, read_native_acceptance_consistency, recorded_entry_runtime,
+    require_batch_entry_runtime, verify_complete_native_acceptance,
+    verify_incomplete_before_acknowledgement_native_acceptance_with_observer,
+    verify_incomplete_before_final_native_acceptance,
+    verify_incomplete_before_final_native_acceptance_with_observer, verify_operation_local_corpus,
+    verify_operation_local_corpus_with_provider_bound,
+    verify_operation_local_corpus_with_recorded_provider_bound,
+    verify_refused_before_release_native_acceptance_with_observer,
+    verify_released_error_disposed_native_acceptance_with_observer,
+};
+#[cfg(target_os = "linux")]
+pub use post_terminal_evidence::{
+    VerifiedPostTerminalEvidence, VerifiedPostTerminalPayload,
+    post_terminal_evidence_from_observer_log, verify_post_terminal_payload,
+};
 mod loader;
 mod local_check;
 pub use compute::UbuntuComputeProbe;
@@ -26,7 +87,10 @@ pub use local_check::{LocalCheckAdapter, LocalCheckError, request_check};
 mod process;
 mod sandbox;
 pub use process::UbuntuProcess;
-pub use sandbox::{BwrapConfinementStatus, BwrapLauncher, ReadOnlyTreeLimits};
+pub use sandbox::{
+    BwrapConfinementStatus, BwrapLauncher, CatalogLaunch, DeltaProof, NativeProof,
+    ReadOnlyTreeLimits, execute_native_proof, launch_catalog_proof,
+};
 
 /// Owned process-entry facts captured by the Ubuntu capsule.
 ///
@@ -208,3 +272,6 @@ impl PhysicalAttestation {
         Ok(())
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod journal_round_trip;

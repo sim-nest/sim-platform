@@ -1,6 +1,6 @@
 [package]
 name = "sim-platform-ubuntu-pc"
-version = "0.3.1"
+version = "0.3.2"
 edition.workspace = true
 license.workspace = true
 readme = "README.md"
@@ -11,15 +11,27 @@ publish = true
 [package.metadata.sim]
 role = "platform-capsule"
 
+[[bin]]
+name = "sim-ubuntu-catalog-worker"
+path = "src/catalog_worker.rs"
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 sim-platform-core = { version = "0.2.0", path = "../sim-platform-core" }
-sim-platform-linux = { version = "0.1.1", path = "../sim-platform-linux" }
+sim-platform-linux = { version = "0.1.2", path = "../sim-platform-linux" }
 sim-lib-exec = "0.4.0"
 sim-lib-operation-gate = "0.4.0"
-sim-lib-journal = "0.3.1"
+sim-lib-journal = "0.3.2"
+sim-storage-port = "0.2.1"
+toml = "0.8"
+sha2 = "0.10"
+sim-codec-binary = "0.4.1"
+sim-lib-server = { version = "0.3.1", default-features = false }
+sim-table-fs = { version = "0.2.3", path = "../sim-table-fs" }
+evidence-exec = { package = "sim-lib-exec", version = "0.5.1" }
+evidence-operation-gate = { package = "sim-lib-operation-gate", version = "0.5.0" }
 sim-kernel = "0.4.0"
 sim-run-loaders = { version = "0.4.1", features = ["codec-binary", "codec-lisp", "dynamic-native", "wasm"] }
 sim-wasm-abi = "0.5.0"
@@ -31,8 +43,12 @@ wgpu = "30"
 sim-lib-compute-auto = "0.5.0"
 
 [dev-dependencies]
+tempfile = "3"
 sim-platform-model = { version = "0.1.0", path = "../sim-platform-model" }
 sim-kernel = { version = "0.4.0", features = ["test-support"] }
 
 [lints]
 workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1.1.4", features = ["fs"] }

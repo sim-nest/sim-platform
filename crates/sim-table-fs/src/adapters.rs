@@ -1,6 +1,12 @@
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 //! Platform realizations of the portable host-directory port.
 
 use rustix::fs::{FlockOperation, flock};
+use sha2::{Digest, Sha256};
 use sim_storage_port::{
     Cancellation, HostCompareExchange, HostDirError, HostDirErrorKind as Kind, HostDirPort,
     HostEntry, HostEntryKind, PortResult,
@@ -292,27 +298,55 @@ impl UbuntuHostDirPort {
     fn lock_file(&self, path: &[String]) -> PortResult<std::fs::File> {
         let lock_root = self.root.join(".sim-cas-locks");
         std::fs::create_dir_all(&lock_root).map_err(map_io)?;
-        let name = self
+        let parts: Vec<&str> = self
             .prefix
             .iter()
-            .chain(path)
-            .fold(String::new(), |mut out, part| {
-                use std::fmt::Write as _;
-                let _ = write!(out, "{}-", part.len());
-                for byte in part.as_bytes() {
-                    let _ = write!(out, "{byte:02x}");
-                }
-                out.push('-');
-                out
-            });
+            .map(String::as_str)
+            .chain(path.iter().map(String::as_str))
+            .collect();
+        let target = lock_target(&lock_root, &parts)?;
         OpenOptions::new()
             .create(true)
             .truncate(false)
             .read(true)
             .write(true)
-            .open(lock_root.join(name))
+            .open(target)
             .map_err(map_io)
     }
+}
+
+/// Linux `NAME_MAX`. A flat name that fits keeps the historical encoding, so a
+/// short compare-exchange still excludes an older port. A longer encoding
+/// cannot be one directory entry. Its lock is a single SHA-256 file, so no
+/// path component is both that lock file and a directory of a longer path.
+const FLAT_LOCK_NAME_MAX: usize = 255;
+
+fn flat_lock_name(parts: &[&str]) -> String {
+    parts.iter().fold(String::new(), |mut out, part| {
+        use std::fmt::Write as _;
+        let _ = write!(out, "{}-", part.len());
+        for byte in part.as_bytes() {
+            let _ = write!(out, "{byte:02x}");
+        }
+        out.push('-');
+        out
+    })
+}
+
+fn lock_target(lock_root: &Path, parts: &[&str]) -> PortResult<PathBuf> {
+    let name = flat_lock_name(parts);
+    if name.len() <= FLAT_LOCK_NAME_MAX {
+        return Ok(lock_root.join(name));
+    }
+    if parts.iter().any(|part| part.len() > FLAT_LOCK_NAME_MAX) {
+        return Err(err(
+            Kind::Native,
+            "native storage: path component exceeds NAME_MAX",
+        ));
+    }
+    let wide = lock_root.join("wide");
+    std::fs::create_dir_all(&wide).map_err(map_io)?;
+    Ok(wide.join(format!("{:x}", Sha256::digest(name.as_bytes()))))
 }
 fn map_io(error: std::io::Error) -> HostDirError {
     let kind = match error.kind() {

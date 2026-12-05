@@ -1,6 +1,6 @@
 [package]
 name = "sim-platform-linux"
-version = "0.1.1"
+version = "0.1.2"
 edition.workspace = true
 license.workspace = true
 readme = "README.md"
@@ -12,6 +12,7 @@ publish = true
 role = "platform-capsule"
 
 [dependencies]
+sha2 = "0.10"
 serde = { version = "1", features = ["derive"] }
 sim-kernel = { version = "0.4.0" }
 sim-platform-core = { version = "0.2.0", path = "../sim-platform-core" }

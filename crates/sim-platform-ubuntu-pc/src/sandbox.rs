@@ -42,6 +42,13 @@ pub struct BwrapConfinementStatus {
     pub detail: String,
 }
 
+#[path = "native_proof.rs"]
+mod native_proof;
+#[path = "native_proof_link.rs"]
+mod native_proof_link;
+pub use native_proof::{DeltaProof, NativeProof, execute_native_proof};
+pub use native_proof_link::{CatalogLaunch, launch_catalog_proof};
+
 impl BwrapLauncher {
     /// Creates a boot-configured launcher. Paths are authority supplied, never request supplied.
     #[must_use]

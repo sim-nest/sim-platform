@@ -221,13 +221,13 @@ checksum = "8b75356056920673b02621b35afd0f7dda9306d03c79a30f5c56c44cf256e3de"
 
 [[package]]
 name = "async-trait"
-version = "0.1.91"
+version = "0.1.89"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae36dc4177970ef04fde5178d3e2429882def40e57a451f919c098f72baa6cec"
+checksum = "9035ad2d096bed7955a320ee7e2230574d28fd3c3a0f186cbea1ff3c7eed5dbb"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.3",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -680,9 +680,9 @@ checksum = "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
 
 [[package]]
 name = "futures-io"
-version = "0.3.34"
+version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed"
+checksum = "4577ecaa3c4f96589d473f679a71b596316f6641bc350038b962a5daf0085d7a"
 
 [[package]]
 name = "futures-lite"
@@ -1086,9 +1086,9 @@ dependencies = [
 
 [[package]]
 name = "js-sys"
-version = "0.3.104"
+version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e0c1080212aad755ea003d18543e8768dd432c48819efd73a7bf1e39b7a5a3a"
+checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
 dependencies = [
  "cfg-if",
  "futures-util",
@@ -2760,9 +2760,9 @@ dependencies = [
 
 [[package]]
 name = "sim-lib-exec"
-version = "0.5.0"
+version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cf59a23747018220f307a4d7079612a68b4d7edc01170465527d8c8421aaa7f"
+checksum = "58da4b9341302fb27d9b604e2d2aadf3e76de3ee1edb18d90527becdda7d81ba"
 dependencies = [
  "sim-cli-core",
  "sim-cookbook",
@@ -5604,7 +5604,7 @@ dependencies = [
  "sim-list-lazy",
  "sim-run-loaders",
  "sim-shape",
- "sim-table-fs 0.2.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "sim-table-fs 0.2.2",
  "sim-table-hash",
  "sim-table-http",
  "sim-table-lazy",
@@ -5720,9 +5720,10 @@ dependencies = [
 
 [[package]]
 name = "sim-platform-linux"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
+ "sha2",
  "sim-kernel",
  "sim-lib-server",
  "sim-platform-core 0.2.0",
@@ -5792,25 +5793,35 @@ dependencies = [
 
 [[package]]
 name = "sim-platform-ubuntu-pc"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "pollster",
+ "rustix",
  "serde",
  "serde_json",
+ "sha2",
+ "sim-codec-binary",
  "sim-kernel",
  "sim-lib-compute-auto",
  "sim-lib-compute-cuda",
  "sim-lib-compute-rocm",
  "sim-lib-compute-wgpu",
  "sim-lib-exec 0.4.0",
+ "sim-lib-exec 0.5.1",
  "sim-lib-journal",
  "sim-lib-operation-gate 0.4.0",
+ "sim-lib-operation-gate 0.5.0",
+ "sim-lib-server",
  "sim-platform-core 0.2.0",
  "sim-platform-linux",
  "sim-platform-model",
  "sim-run-loaders",
+ "sim-storage-port",
+ "sim-table-fs 0.2.3",
  "sim-wasm-abi",
+ "tempfile",
  "thiserror 2.0.20",
+ "toml",
  "wgpu",
 ]
 
@@ -6002,10 +6013,39 @@ dependencies = [
 [[package]]
 name = "sim-table-fs"
 version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "348bc30e9bc3c7088572f145b3d3560775147dd60846da5c6b91bd22422afe8f"
 dependencies = [
  "globset",
  "regex",
  "rustix",
+ "sim-citizen",
+ "sim-citizen-derive",
+ "sim-codec",
+ "sim-cookbook",
+ "sim-cookbook-build",
+ "sim-kernel",
+ "sim-lib-midi-shapes",
+ "sim-lib-midi-smf",
+ "sim-lib-music-core",
+ "sim-lib-music-notation",
+ "sim-lib-music-shapes",
+ "sim-lib-pitch-core",
+ "sim-lib-sound-core",
+ "sim-lib-sound-shapes",
+ "sim-lib-sound-tuning",
+ "sim-storage-port",
+ "sim-table-core",
+]
+
+[[package]]
+name = "sim-table-fs"
+version = "0.2.3"
+dependencies = [
+ "globset",
+ "regex",
+ "rustix",
+ "sha2",
  "sim-citizen",
  "sim-citizen-derive",
  "sim-codec",
@@ -6030,34 +6070,6 @@ dependencies = [
  "sim-storage-port",
  "sim-table-core",
  "sim-test-support",
-]
-
-[[package]]
-name = "sim-table-fs"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "348bc30e9bc3c7088572f145b3d3560775147dd60846da5c6b91bd22422afe8f"
-dependencies = [
- "globset",
- "regex",
- "rustix",
- "sim-citizen",
- "sim-citizen-derive",
- "sim-codec",
- "sim-cookbook",
- "sim-cookbook-build",
- "sim-kernel",
- "sim-lib-midi-shapes",
- "sim-lib-midi-smf",
- "sim-lib-music-core",
- "sim-lib-music-notation",
- "sim-lib-music-shapes",
- "sim-lib-pitch-core",
- "sim-lib-sound-core",
- "sim-lib-sound-shapes",
- "sim-lib-sound-tuning",
- "sim-storage-port",
- "sim-table-core",
 ]
 
 [[package]]
@@ -6372,6 +6384,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tokio"
+version = "1.54.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
+dependencies = [
+ "pin-project-lite",
+]
+
+[[package]]
 name = "toml"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6583,12 +6604,11 @@ checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
 
 [[package]]
 name = "wasm-bindgen"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b70935747edd64d89de3efa29d73789b806c15798f8e7dca4d8ac356b50ce70"
+checksum = "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"
 dependencies = [
  "cfg-if",
- "once_cell",
  "rustversion",
  "wasm-bindgen-macro",
  "wasm-bindgen-shared",
@@ -6596,19 +6616,20 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-futures"
-version = "0.4.77"
+version = "0.4.80"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b7777d5cc23d0e91404e53ce2d5e8ec7acae3026b16233dba62cd3246457950"
+checksum = "5e14e0327cb5368ad60ccb22d04a9827a693c95a926d8d125e9fa39e0baec501"
 dependencies = [
  "js-sys",
+ "tokio",
  "wasm-bindgen",
 ]
 
 [[package]]
 name = "wasm-bindgen-macro"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77775f8f3f7217702089053b94958f8f54061a3f663417df76e19cbdcca29bc1"
+checksum = "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"
 dependencies = [
  "quote",
  "wasm-bindgen-macro-support",
@@ -6616,22 +6637,22 @@ dependencies = [
 
 [[package]]
 name = "wasm-bindgen-macro-support"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e11d33f857dc2fb11b8bc75aee111aa9cbeb12cd9f25efd3d4c2a3dd4e235284"
+checksum = "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"
 dependencies = [
  "bumpalo",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.3",
  "wasm-bindgen-shared",
 ]
 
 [[package]]
 name = "wasm-bindgen-shared"
-version = "0.2.127"
+version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ef64dbcc55df09c7e5a46182d181c2cfa3e925f3da937ea764728b4bbb9dcbf"
+checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
 dependencies = [
  "unicode-ident",
 ]
@@ -6747,9 +6768,9 @@ dependencies = [
 
 [[package]]
 name = "web-sys"
-version = "0.3.104"
+version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c435338968042f4f59a557f690a253676d47ce13ceb55d70100e7facf6620a30"
+checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
 dependencies = [
  "js-sys",
  "wasm-bindgen",
@@ -7274,7 +7295,7 @@ dependencies = [
  "sim-codec-binary",
  "sim-kernel",
  "sim-lib-compute-cli",
- "sim-lib-exec 0.5.0",
+ "sim-lib-exec 0.5.1",
  "sim-platform-linux",
  "sim-platform-ubuntu-pc",
 ]

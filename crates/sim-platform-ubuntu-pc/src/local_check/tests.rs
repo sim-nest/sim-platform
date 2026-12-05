@@ -17,6 +17,8 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod lost_ack;
+
 #[derive(Default)]
 struct RefusingProcess;
 impl ProcessPort for RefusingProcess {
@@ -480,4 +482,218 @@ fn real_bwrap_path_is_networkless_bounded_and_independently_observed() {
     assert_eq!(record.receipts().len(), 1);
     fs::remove_dir_all(work).unwrap();
     fs::remove_dir_all(scratch).unwrap();
+}
+
+#[test]
+fn missing_and_non_directory_roots_are_refused_before_launch() {
+    let work = root("unavailable-work");
+    let scratch = root("unavailable-scratch");
+    let resources = vec![
+        CommandResource {
+            source: "work".into(),
+            guest_path: "/work".into(),
+            access: ResourceAccess::Writable,
+        },
+        CommandResource {
+            source: "scratch".into(),
+            guest_path: "/scratch".into(),
+            access: ResourceAccess::Writable,
+        },
+    ];
+    let command = spec(
+        "format",
+        &resources,
+        OutputContract::new([0], vec![]).unwrap(),
+        "fixture/sandbox",
+    );
+    let missing = LocalCheckAdapter::new(
+        MemoryBackend::default(),
+        Arc::new(RefusingProcess),
+        LauncherRegistry::default(),
+        [command.clone()],
+        BTreeMap::new(),
+    );
+    assert!(matches!(
+        missing,
+        Err(LocalCheckError::ResourceUnavailable(name)) if name == "work"
+    ));
+    let file = work.join("not-a-directory");
+    fs::write(&file, b"x").unwrap();
+    let nondir = LocalCheckAdapter::new(
+        MemoryBackend::default(),
+        Arc::new(RefusingProcess),
+        LauncherRegistry::default(),
+        [command],
+        BTreeMap::from([("work".into(), file), ("scratch".into(), scratch.clone())]),
+    );
+    assert!(matches!(
+        nondir,
+        Err(LocalCheckError::ResourceUnavailable(name)) if name == "work"
+    ));
+    fs::remove_dir_all(work).unwrap();
+    fs::remove_dir_all(scratch).unwrap();
+}
+
+#[test]
+fn empty_allowlist_is_refused() {
+    let error = LocalCheckAdapter::new(
+        MemoryBackend::default(),
+        Arc::new(RefusingProcess),
+        LauncherRegistry::default(),
+        std::iter::empty(),
+        BTreeMap::new(),
+    );
+    assert!(matches!(
+        error,
+        Err(LocalCheckError::InvalidContract(message)) if message == "empty command allowlist"
+    ));
+}
+
+#[test]
+fn sandbox_without_work_checkout_is_refused() {
+    let resources = vec![CommandResource {
+        source: "scratch".into(),
+        guest_path: "/scratch".into(),
+        access: ResourceAccess::Writable,
+    }];
+    let error = CommandSpec::new(
+        ProgramRef::new("shell").unwrap(),
+        ProjectRootRef::new("work").unwrap(),
+        CommandInvocation::Interpreter {
+            flags: vec![ArgAtom::new("-c").unwrap()],
+            script: b"format".to_vec(),
+        },
+        SealedBindings::literals([("PATH".into(), "/usr/bin".into())]).unwrap(),
+        resources.clone(),
+        ProcessBudget {
+            timeout_ms: 5_000,
+            max_output_bytes: 16 * 1024,
+            stdin: None,
+        },
+        OutputContract::new([0], vec![]).unwrap(),
+        CleanupContract::process_group(["scratch".into()]).unwrap(),
+        NetworkAccess::Absent,
+        CommandRoute::Sandbox {
+            launcher: "fixture/sandbox".into(),
+            policy: policy(&resources),
+        },
+        CommandReplayPolicy::ExactlyOnce,
+    )
+    .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("sandbox working root is not the declared /work resource"),
+        "{error}"
+    );
+}
+
+#[test]
+fn permission_denied_root_is_refused_distinct_from_a_missing_root() {
+    use std::os::unix::fs::PermissionsExt;
+    let work = root("denied-work");
+    let scratch = root("denied-scratch");
+    let resources = [
+        CommandResource {
+            source: "work".into(),
+            guest_path: "/work".into(),
+            access: ResourceAccess::Writable,
+        },
+        CommandResource {
+            source: "scratch".into(),
+            guest_path: "/scratch".into(),
+            access: ResourceAccess::Writable,
+        },
+    ];
+    fs::set_permissions(&work, fs::Permissions::from_mode(0o0)).unwrap();
+    let error = LocalCheckAdapter::new(
+        MemoryBackend::default(),
+        Arc::new(RefusingProcess),
+        LauncherRegistry::default(),
+        [spec(
+            "format",
+            &resources,
+            OutputContract::new([0], vec![]).unwrap(),
+            "fixture/sandbox",
+        )],
+        BTreeMap::from([
+            ("work".into(), work.clone()),
+            ("scratch".into(), scratch.clone()),
+        ]),
+    );
+    fs::set_permissions(&work, fs::Permissions::from_mode(0o755)).unwrap();
+    fs::remove_dir_all(&work).unwrap();
+    fs::remove_dir_all(&scratch).unwrap();
+    let Err(LocalCheckError::ResourceUnavailable(name)) = error else {
+        panic!("permission denied root was admitted");
+    };
+    assert_eq!(name, "work: permission denied");
+}
+
+#[test]
+fn mismatched_network_grant_is_refused_before_dispatch() {
+    let work = root("network-work");
+    let command = CommandSpec::new(
+        ProgramRef::new("tool").unwrap(),
+        ProjectRootRef::new("work").unwrap(),
+        CommandInvocation::Argv(vec![]),
+        SealedBindings::empty(),
+        vec![CommandResource {
+            source: "work".into(),
+            guest_path: "/work".into(),
+            access: ResourceAccess::Writable,
+        }],
+        ProcessBudget {
+            timeout_ms: 1_000,
+            max_output_bytes: 100,
+            stdin: None,
+        },
+        OutputContract::new([0], vec![]).unwrap(),
+        CleanupContract::process_group(BTreeSet::new()).unwrap(),
+        NetworkAccess::Scoped(CapabilityName::new("network/test")),
+        CommandRoute::Process,
+        CommandReplayPolicy::ExactlyOnce,
+    )
+    .unwrap();
+    let mut adapter = LocalCheckAdapter::new(
+        MemoryBackend::default(),
+        Arc::new(RefusingProcess),
+        LauncherRegistry::default(),
+        [command.clone()],
+        BTreeMap::from([("work".into(), work.clone())]),
+    )
+    .unwrap();
+    let absent = adapter
+        .run(
+            &request(&command, "network-absent"),
+            Datum::String("operator".into()),
+            1,
+            2,
+            &ProcessCancellation::default(),
+        )
+        .unwrap_err();
+    assert!(matches!(
+        absent,
+        LocalCheckError::InvalidContract(message)
+            if message == "separate network capability grant does not match command"
+    ));
+    let wrong = request(&command, "network-wrong").with_network_grant(
+        CapabilityName::new("network/other"),
+        CapabilityGrantRef::new("grant/network-other").unwrap(),
+    );
+    let mismatched = adapter
+        .run(
+            &wrong,
+            Datum::String("operator".into()),
+            1,
+            2,
+            &ProcessCancellation::default(),
+        )
+        .unwrap_err();
+    assert!(matches!(
+        mismatched,
+        LocalCheckError::InvalidContract(message)
+            if message == "separate network capability grant does not match command"
+    ));
+    fs::remove_dir_all(work).unwrap();
 }

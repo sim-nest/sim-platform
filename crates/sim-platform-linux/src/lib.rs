@@ -7,9 +7,17 @@
 //! Bounded Linux mechanics. Native paths and portal calls cannot escape this package.
 
 mod cgroup_limits;
+mod datum_eq;
+mod kernel_object;
 mod transport;
+pub use kernel_object::KernelObjectIdentity;
+mod pinned_runtime_plan;
 pub use cgroup_limits::{
     CgroupV2Limits, MAXIMUM_PINNED_BOOT_TREE_BYTES, MAXIMUM_PINNED_BOOT_TREE_ENTRIES,
+};
+pub use datum_eq::canonical_datum_eq;
+pub use pinned_runtime_plan::{
+    PINNED_RUNTIME_INTERPRETER, PINNED_RUNTIME_LIBRARIES, PinnedRuntimePlan,
 };
 pub use transport::{LinuxDnsPort, LinuxIpcPort, LinuxSocketPort, bind_transport_services};
 

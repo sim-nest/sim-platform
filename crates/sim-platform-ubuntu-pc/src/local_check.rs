@@ -34,6 +34,9 @@ pub enum LocalCheckError {
     /// A command contract is inconsistent with its selected execution route.
     #[error("invalid local check contract: {0}")]
     InvalidContract(String),
+    /// Stop, drain, pause, or a stall observation is holding the check.
+    #[error("local check control held: {0}")]
+    ControlHeld(&'static str),
     /// The durable operation lifecycle refused or could not persist the request.
     #[error(transparent)]
     Operation(#[from] OperationError),
@@ -45,6 +48,8 @@ struct ExecutionRecord {
     raw: Datum,
     cleanup_proven: bool,
     bounded: bool,
+    /// False when dispatch happened and no acknowledgement returned.
+    acknowledged: bool,
 }
 
 /// Derives stable M5 intent from one request and its exact installed command.
@@ -79,6 +84,7 @@ pub struct LocalCheckAdapter<B: JournalBackend> {
     commands: BTreeMap<CommandId, CommandSpec>,
     resources: Arc<BTreeMap<String, PathBuf>>,
     executions: Arc<Mutex<BTreeMap<FencedDispatchId, ExecutionRecord>>>,
+    control: Arc<control::NativeControl>,
 }
 
 impl<B: JournalBackend> LocalCheckAdapter<B> {
@@ -115,6 +121,7 @@ impl<B: JournalBackend> LocalCheckAdapter<B> {
             commands: installed,
             resources: Arc::new(resources),
             executions: Arc::new(Mutex::new(BTreeMap::new())),
+            control: Arc::new(control::NativeControl::new()),
         })
     }
 
@@ -122,6 +129,57 @@ impl<B: JournalBackend> LocalCheckAdapter<B> {
     #[must_use]
     pub fn command(&self, id: &CommandId) -> Option<&CommandSpec> {
         self.commands.get(id)
+    }
+
+    /// Requests stop. Further checks do not dispatch, and registered scratch is cleaned.
+    pub fn request_stop(&self) {
+        self.control.request_stop();
+    }
+
+    /// Requests drain. Only a dispatched check that still has no outcome may reduce.
+    pub fn request_drain(&self) {
+        self.control.request_drain();
+    }
+
+    /// Requests pause. No check starts.
+    pub fn request_pause(&self) {
+        self.control.request_pause();
+    }
+
+    /// Clears stop, drain, pause, and a stall observation.
+    ///
+    /// The next check reads the journal and the resources again.
+    pub fn request_resume(&self) {
+        self.control.request_resume();
+    }
+
+    /// Records a stall. The observation does not dispatch or retry the check.
+    pub fn observe_stall(&self) {
+        self.control.observe_stall();
+    }
+
+    /// Reports whether the notifier sees a sealed success, a worker receipt, and quiet scratch.
+    ///
+    /// The report is read from the journal, the scratch directories, and the
+    /// control channel. It does not treat the check's return value as closure.
+    ///
+    /// # Errors
+    /// Returns a typed refusal when the request is not installed or the journal
+    /// cannot be read.
+    pub fn notifier_closed(&self, request: &LocalCheckRequest) -> Result<bool, LocalCheckError> {
+        let command = self
+            .commands
+            .get(request.command())
+            .ok_or(LocalCheckError::CommandNotInstalled)?;
+        let record = self.record(request)?;
+        let quiet =
+            control::resources_quiet(command.cleanup().scratch_resources(), &self.resources);
+        Ok(control::notifier_sees_closure(
+            &self.control,
+            record.as_ref().and_then(|value| value.outcome()),
+            record.as_ref().map_or(0, |value| value.receipts().len()),
+            quiet,
+        ))
     }
 
     /// Executes or reconciles one local check under a bounded fenced lease.
@@ -152,6 +210,20 @@ impl<B: JournalBackend> LocalCheckAdapter<B> {
                 ));
             }
         }
+        if cancellation.is_cancelled() {
+            if !clean_scratch(command.cleanup().scratch_resources(), &self.resources) {
+                return Err(LocalCheckError::ResourceUnavailable(
+                    "scratch cleanup failed".into(),
+                ));
+            }
+            return Err(LocalCheckError::ControlHeld(
+                "cancelled work was not started",
+            ));
+        }
+        let admitted_unfinished = self.record(request)?.is_some_and(|existing| {
+            !existing.dispatches().is_empty() && existing.outcome().is_none()
+        });
+        self.reject_held(&command, cancellation, admitted_unfinished)?;
         let intent = request_check(request, &command)?;
         let grant = OperationGrant::new(
             intent.id().clone(),
@@ -165,6 +237,7 @@ impl<B: JournalBackend> LocalCheckAdapter<B> {
             cancellation: cancellation.clone(),
             resources: Arc::clone(&self.resources),
             executions: Arc::clone(&self.executions),
+            control: Arc::clone(&self.control),
         };
         let mut observer = LocalObserver {
             command,
@@ -197,6 +270,26 @@ impl<B: JournalBackend> LocalCheckAdapter<B> {
             .ok_or(LocalCheckError::CommandNotInstalled)?;
         let intent = request_check(request, command)?;
         self.lifecycle.record(intent.id()).map_err(Into::into)
+    }
+
+    fn reject_held(
+        &self,
+        command: &CommandSpec,
+        cancellation: &ProcessCancellation,
+        admitted_unfinished: bool,
+    ) -> Result<(), LocalCheckError> {
+        let Some(reason) = control::held_reason(&self.control, admitted_unfinished) else {
+            return Ok(());
+        };
+        if self.control.mode() == control::Mode::Stop {
+            cancellation.cancel();
+            if !clean_scratch(command.cleanup().scratch_resources(), &self.resources) {
+                return Err(LocalCheckError::ResourceUnavailable(
+                    "scratch cleanup failed".into(),
+                ));
+            }
+        }
+        Err(LocalCheckError::ControlHeld(reason))
     }
 }
 
@@ -248,6 +341,29 @@ struct LocalPerformer {
     cancellation: ProcessCancellation,
     resources: Arc<BTreeMap<String, PathBuf>>,
     executions: Arc<Mutex<BTreeMap<FencedDispatchId, ExecutionRecord>>>,
+    control: Arc<control::NativeControl>,
+}
+
+impl LocalPerformer {
+    fn finish_without_launch(&self, dispatch: &FencedDispatch) -> LifecyclePerformerResponse {
+        let scratch_clean =
+            clean_scratch(self.command.cleanup().scratch_resources(), &self.resources);
+        let raw = refusal_datum("control held", "cancellable work was not started");
+        self.executions
+            .lock()
+            .expect("local execution record lock")
+            .insert(
+                dispatch.id().clone(),
+                ExecutionRecord {
+                    exit_code: None,
+                    raw: raw.clone(),
+                    cleanup_proven: scratch_clean,
+                    bounded: false,
+                    acknowledged: true,
+                },
+            );
+        LifecyclePerformerResponse::Receipt(raw)
+    }
 }
 
 impl LifecyclePerformer for LocalPerformer {
@@ -256,6 +372,9 @@ impl LifecyclePerformer for LocalPerformer {
     }
 
     fn perform(&mut self, dispatch: &FencedDispatch) -> LifecyclePerformerResponse {
+        if self.cancellation.is_cancelled() || self.control.holds_new_work() {
+            return self.finish_without_launch(dispatch);
+        }
         let argv = match self.command.invocation().argv() {
             Ok(argv) => argv,
             Err(error) => {
@@ -304,11 +423,16 @@ impl LifecyclePerformer for LocalPerformer {
             clean_scratch(self.command.cleanup().scratch_resources(), &self.resources);
         let mut record = record;
         record.cleanup_proven &= scratch_clean;
+        let acknowledged = record.acknowledged;
         let raw = record.raw.clone();
         self.executions
             .lock()
             .expect("local execution record lock")
             .insert(dispatch.id().clone(), record);
+        // Unknown dispatch has no acknowledgement. A receipt would claim one.
+        if !acknowledged {
+            return LifecyclePerformerResponse::AcknowledgementMissing;
+        }
         LifecyclePerformerResponse::Receipt(raw)
     }
 }
@@ -347,6 +471,16 @@ impl PostconditionObserver for LocalObserver {
                     evidence: outputs.evidence,
                 };
             }
+            // A dispatch without a durable performer record cannot prove the
+            // postcondition. Idempotent recovery must not treat that as a
+            // failed attempt it is allowed to repeat.
+            if request.dispatch().is_some()
+                && self.command.replay() != CommandReplayPolicy::ExactlyOnce
+            {
+                return PostconditionResponse::Unavailable {
+                    reason: Datum::String("dispatch has no durable performer record".into()),
+                };
+            }
             return PostconditionResponse::NotSatisfied {
                 observed: Datum::String("no independently observed completed invocation".into()),
                 evidence: outputs.evidence,
@@ -362,6 +496,20 @@ impl PostconditionObserver for LocalObserver {
                         ("cleanup-proven", Datum::Bool(record.cleanup_proven)),
                     ],
                 ),
+            };
+        }
+        // Performer memory is not a receipt. Output bytes can still prove the
+        // postcondition. An exit code that never reached the journal must not
+        // seal success or permit another dispatch.
+        if request.receipt().is_none() {
+            if outputs.complete && !self.command.outputs().outputs().is_empty() {
+                return PostconditionResponse::Satisfied {
+                    observed: self.command.outputs().canonical_datum(),
+                    evidence: outputs.evidence,
+                };
+            }
+            return PostconditionResponse::Unavailable {
+                reason: Datum::String("dispatch has no durable receipt".into()),
             };
         }
         let exit_matches = record
@@ -511,6 +659,7 @@ fn clear_owned_root(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
+mod control;
 mod evidence;
 
 use evidence::{

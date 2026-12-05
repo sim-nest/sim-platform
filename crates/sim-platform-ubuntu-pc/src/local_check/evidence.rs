@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 use super::{
     BTreeMap, CommandRoute, CommandSpec, Datum, ExecutionRecord, LocalCheckError, MountAccess,
     OperationOutcome, PathBuf, ProcessAttempt, ProcessRefusal, ResourceAccess, SandboxAttempt,
@@ -16,6 +21,7 @@ pub(super) fn record_process(attempt: ProcessAttempt) -> ExecutionRecord {
             ),
             cleanup_proven: false,
             bounded: !receipt.result.truncated,
+            acknowledged: true,
         },
         ProcessAttempt::StoppedAfterTimeout { receipt }
         | ProcessAttempt::StoppedAfterCancel { receipt } => ExecutionRecord {
@@ -29,12 +35,14 @@ pub(super) fn record_process(attempt: ProcessAttempt) -> ExecutionRecord {
             ),
             cleanup_proven: true,
             bounded: true,
+            acknowledged: true,
         },
         ProcessAttempt::NotDispatched { refusal } => ExecutionRecord {
             exit_code: None,
             raw: process_refusal_datum(&refusal),
             cleanup_proven: true,
             bounded: true,
+            acknowledged: true,
         },
         ProcessAttempt::UnknownAfterDispatch { evidence } => ExecutionRecord {
             exit_code: None,
@@ -44,6 +52,7 @@ pub(super) fn record_process(attempt: ProcessAttempt) -> ExecutionRecord {
             ),
             cleanup_proven: false,
             bounded: false,
+            acknowledged: false,
         },
     }
 }
@@ -67,6 +76,7 @@ pub(super) fn record_sandbox(
                 ),
                 cleanup_proven: cleanup,
                 bounded,
+                acknowledged: true,
             }
         }
         SandboxAttempt::Stopped(report) => ExecutionRecord {
@@ -80,18 +90,21 @@ pub(super) fn record_sandbox(
             ),
             cleanup_proven: true,
             bounded: true,
+            acknowledged: true,
         },
         SandboxAttempt::Refused(refusal) => ExecutionRecord {
             exit_code: None,
             raw: refusal_datum("sandbox refused", &refusal.reason),
             cleanup_proven: true,
             bounded: true,
+            acknowledged: true,
         },
         SandboxAttempt::Unknown(refusal) => ExecutionRecord {
             exit_code: None,
             raw: refusal_datum("sandbox unknown", &refusal.reason),
             cleanup_proven: false,
             bounded: false,
+            acknowledged: false,
         },
     }
 }
@@ -107,6 +120,33 @@ pub(super) fn validate_command_resources(
         if !path.is_dir() {
             return Err(LocalCheckError::ResourceUnavailable(
                 resource.source.clone(),
+            ));
+        }
+        // `is_dir` succeeds for a mode 000 directory, and root can open it
+        // through DAC override. Owner read and execute are the usable mode.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(path)
+                .map_err(|error| {
+                    LocalCheckError::ResourceUnavailable(format!("{}: {error}", resource.source))
+                })?
+                .permissions()
+                .mode();
+            if mode & 0o500 != 0o500 {
+                return Err(LocalCheckError::ResourceUnavailable(format!(
+                    "{}: permission denied",
+                    resource.source
+                )));
+            }
+        }
+        if let Err(error) = std::fs::read_dir(path) {
+            return Err(LocalCheckError::ResourceUnavailable(
+                if error.kind() == std::io::ErrorKind::PermissionDenied {
+                    format!("{}: permission denied", resource.source)
+                } else {
+                    format!("{}: {error}", resource.source)
+                },
             ));
         }
     }
