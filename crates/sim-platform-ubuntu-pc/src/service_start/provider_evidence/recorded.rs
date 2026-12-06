@@ -613,5 +613,5 @@ fn invalid(message: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.into())
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests;

@@ -455,5 +455,5 @@ pub fn require_batch_entry_runtime(
     expected.require(&recorded_entry_runtime(specimen)?)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) mod tests;

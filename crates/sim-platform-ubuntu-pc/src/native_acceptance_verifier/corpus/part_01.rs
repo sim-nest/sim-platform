@@ -222,7 +222,7 @@ impl OperationLocalSpecimenExpectation {
         &self.acceptance
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn with_owner_evidence_for_test(mut self, identity: ContentId) -> Self {
         self.owner_evidence = Some(identity);
         self
@@ -505,6 +505,6 @@ pub struct VerifiedOperationLocalCorpus {
     post_gate: Option<(Vec<VerifiedNativeAcceptance>, VerifiedPostGateWitness)>,
     /// Admitted evidence joins: kind -> (definition identity, members).
     joins: BTreeMap<&'static str, (ContentId, Datum)>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     baseline_images_override: Option<ContentId>,
 }

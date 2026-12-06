@@ -426,7 +426,7 @@ pub(crate) fn pinned_job_selection(manifest: [u8; 32], program: [u8; 32]) -> Job
     JobSelection::decode(&encoded(&value)).unwrap()
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
 

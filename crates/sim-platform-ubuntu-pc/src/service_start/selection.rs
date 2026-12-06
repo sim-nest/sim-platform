@@ -33,17 +33,17 @@ pub(super) struct Selection {
     pub journal_identity: sim_platform_linux::KernelObjectIdentity,
     pub uid: u32,
     pub gid: u32,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub timeout_ms: u64,
     pub inputs: Vec<SelectedInput>,
     /// The one manager-owned unit whose live invocation may connect.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub client_unit: String,
     /// The root-owned provider unit the client is ordered after and requires.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub provider_unit: String,
     /// Create-or-append output of the client's terminal formatter.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub client_log: PathBuf,
 }
 
@@ -161,20 +161,20 @@ impl Selection {
             journal_identity,
             uid,
             gid,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             timeout_ms,
             inputs,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             client_unit,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             provider_unit,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             client_log,
         })
     }
 
     /// The only fragment the manager may load for the selected client unit.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(super) fn client_unit_fragment(&self) -> PathBuf {
         PathBuf::from("/etc/systemd/system").join(&self.client_unit)
     }
@@ -190,7 +190,7 @@ impl Selection {
         PathBuf::from(format!("/etc/sim/service-start/{}.fence", self.unit))
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(super) fn validate_fence(&self, bytes: &[u8]) -> io::Result<()> {
         let (_, tree) = decode_canonical_located_tree_frame_with_limits(
             CodecId(0),
@@ -353,5 +353,5 @@ fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(super) mod tests;

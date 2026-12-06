@@ -31,7 +31,7 @@ impl VerifiedOperationLocalCorpus {
         &self.baseline_definition
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn with_baseline_images_for_test(mut self, images: ContentId) -> Self {
         self.baseline_images_override = Some(images);
         self
@@ -72,7 +72,7 @@ impl VerifiedOperationLocalCorpus {
             .operation_local_binding()
             .installed_images()
             .clone();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let measured = self.baseline_images_override.clone().unwrap_or(measured);
         let admitted = stop::admit(
             &stop::StopBaseline {
@@ -121,7 +121,7 @@ impl VerifiedOperationLocalCorpus {
             .operation_local_binding()
             .installed_images()
             .clone();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let measured = self.baseline_images_override.clone().unwrap_or(measured);
         let (witness, members) = formatter::admit(
             &formatter::FormatterBaseline {
@@ -173,7 +173,7 @@ impl VerifiedOperationLocalCorpus {
             .operation_local_binding()
             .installed_images()
             .clone();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let measured = self.baseline_images_override.clone().unwrap_or(measured);
         let (witnesses, members) = owner_command::admit(
             &owner_command::OwnerCommandBaseline {
@@ -228,7 +228,7 @@ impl VerifiedOperationLocalCorpus {
             .operation_local_binding()
             .installed_images()
             .clone();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let measured = self.baseline_images_override.clone().unwrap_or(measured);
         let (witness, member) = refusal::admit(
             &refusal::RefusalBaseline {
@@ -280,7 +280,7 @@ impl VerifiedOperationLocalCorpus {
             .operation_local_binding()
             .installed_images()
             .clone();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let measured = self.baseline_images_override.clone().unwrap_or(measured);
         let (witness, members) = post_gate::admit(
             &post_gate::PostGateBaseline {
@@ -575,7 +575,7 @@ fn verify_operation_local_corpus_inner(
         refusal: None,
         post_gate: None,
         joins: BTreeMap::new(),
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         baseline_images_override: None,
     })
 }

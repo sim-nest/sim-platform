@@ -76,7 +76,7 @@ pub(crate) fn reordered(built: &Datum, decoded: &Datum) -> bool {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
     use sim_lib_journal::{JournalError, JournalHead};

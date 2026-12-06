@@ -4,26 +4,26 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 /// The bytes the checkout lifecycle fixture copies before its payload runs.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) const fn test_checkout_input() -> &'static [u8] {
     lifecycle::tests::CHECKOUT_INPUT
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use checkout::{checkout_datum, images_datum};
 pub(crate) use checkout::{output_mutation, validate_images, validate_workspace_checkout};
 pub(crate) use lifecycle::CompletedOutcome;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use manifest::{ManifestRefusal, extract_manifest_field, manifest_command_datum};
 pub(crate) use manifest::{
     interpreter_script, owner_refusal_cut, validate_manifest_command, validate_owner_gates_script,
     validate_owner_refusal,
 };
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use startup::validate_startup_preparation_progress;
 pub(crate) use stop_record::{MAX_STOP_BOUND_NANOSECONDS, StopRecordFacts, validate_stop_record};
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use lifecycle::tests::{
     Fixture as TestLifecycleFixture, ProviderVariant as TestProviderVariant,
     controlled_completion_fixture as test_controlled_completion_lifecycle_fixture,
@@ -45,7 +45,7 @@ pub(crate) use lifecycle::tests::{
 };
 
 /// The content-identity datum shape used by every owner record.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn test_content_datum(id: &ContentId) -> Datum {
     checkout::content_datum(id)
 }
@@ -116,7 +116,7 @@ const LIFECYCLE_STATE_FIELDS: &[&str] = &[
 
 /// The installed request and cancellation row of a lifecycle state, for
 /// evidence fixtures.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn test_lifecycle_request_and_cancellation(
     state: &Datum,
 ) -> (evidence_exec::LocalCheckRequest, Option<Datum>) {

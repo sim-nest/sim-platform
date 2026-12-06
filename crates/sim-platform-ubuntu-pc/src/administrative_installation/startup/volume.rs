@@ -12,7 +12,7 @@ use std::io;
 #[derive(Clone)]
 pub(super) struct VolumeSelection {
     pub volume: QuotaVolumeSelection,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub reserved_bytes: u64,
     pub workspace: KernelObjectIdentity,
     pub input: Datum,
@@ -28,10 +28,10 @@ impl VolumeSelection {
                 mount: parsed.mount.into(),
                 workspace: parsed.workspace.into(),
 
-                #[cfg(test)]
+                #[cfg(any(test, feature = "test-support"))]
                 hard_bytes: parsed.hard_bytes,
             },
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             reserved_bytes: parsed.reserved_bytes,
 
             workspace: KernelObjectIdentity {
@@ -43,7 +43,7 @@ impl VolumeSelection {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(in super::super) mod tests {
     use super::*;
     use crate::boot_data;
@@ -142,9 +142,9 @@ pub(super) struct QuotaVolumeSelection {
     /// Exact project directory immediately beneath the mountpoint.
     pub workspace: String,
     /// Finite hard allocation bound in bytes, divisible by 1024.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub hard_bytes: u64,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(super) use tests::selection as volume_selection;

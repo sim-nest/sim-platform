@@ -4,6 +4,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #![forbid(unsafe_code)]
+// Corpus fixtures compile for downstream tests when this feature is on.
+#![cfg_attr(
+    all(not(test), feature = "test-support"),
+    allow(unused_imports, dead_code)
+)]
 //! Ubuntu PC capsule registration and sanitized evidence contracts.
 use serde::{Deserialize, Serialize};
 use sim_platform_core::{
@@ -53,6 +58,10 @@ mod post_terminal_evidence;
 pub use journal_snapshot::{
     VerifiedJournalArchive, archive_journal_snapshot, inspect_journal_snapshot,
     verified_journal_snapshot, verify_journal_snapshot_archive,
+};
+#[cfg(all(target_os = "linux", any(test, feature = "test-support")))]
+pub use native_acceptance_verifier::corpus_tests::{
+    operation_local_baseline_corpus, operation_local_corpus_with_every_role,
 };
 #[cfg(target_os = "linux")]
 pub use native_acceptance_verifier::{

@@ -130,7 +130,7 @@ fn cgroup_path(record: &Datum, name: &str) -> Result<String> {
     Ok(value.to_owned())
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn test_stop_record(target: &str, owner: &str, bound: u128, elapsed: u128) -> Datum {
     super::node(
         "native-stop-record-v1",
@@ -155,7 +155,7 @@ fn test_stop_record(target: &str, owner: &str, bound: u128, elapsed: u128) -> Da
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
     use sim_kernel::Symbol;

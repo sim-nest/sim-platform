@@ -49,18 +49,18 @@ include!("native_acceptance_verifier/part_03.rs");
 
 include!("native_acceptance_verifier/part_04.rs");
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[path = "native_acceptance_verifier/tests.rs"]
 mod tests;
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[path = "native_acceptance_verifier/tests/corpus.rs"]
 pub(crate) mod corpus_tests;
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[path = "native_acceptance_verifier/tests/post_gate.rs"]
 mod post_gate_tests;
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[path = "native_acceptance_verifier/tests/refusal.rs"]
 mod refusal_tests;

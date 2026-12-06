@@ -69,7 +69,7 @@ pub(crate) fn selected_volume_input(bytes: &[u8]) -> io::Result<sim_kernel::Datu
         .ok_or_else(|| invalid("native volume selection absent"))
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn test_configuration_fixture() -> Vec<u8> {
     sim_codec_binary::encode_frame(&sim_kernel::Expr::from(
         selection::tests::version_five::selected(),
@@ -79,7 +79,7 @@ pub(crate) fn test_configuration_fixture() -> Vec<u8> {
 }
 
 /// A startup configuration selecting an installed build controller.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn test_controlled_configuration_fixture() -> Vec<u8> {
     sim_codec_binary::encode_frame(&sim_kernel::Expr::from(crate::boot_data::node(
         "native-administrative-acceptance-v2",
@@ -96,7 +96,7 @@ pub(crate) fn test_controlled_configuration_fixture() -> Vec<u8> {
     .0
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn post_terminal_configuration_fixture(identities: [(u64, u64); 2]) -> Vec<u8> {
     use sim_kernel::Symbol;
 

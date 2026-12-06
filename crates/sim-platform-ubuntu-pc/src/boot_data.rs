@@ -80,5 +80,5 @@ fn invalid(message: &'static str) -> Error {
     Error::HostError(message.into())
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests;

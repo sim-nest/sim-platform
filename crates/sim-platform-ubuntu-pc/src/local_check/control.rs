@@ -129,7 +129,7 @@ fn directory_is_empty(root: &Path) -> bool {
     entries.next().is_none()
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::{BTreeMap, BTreeSet, fs, resources_quiet};
 

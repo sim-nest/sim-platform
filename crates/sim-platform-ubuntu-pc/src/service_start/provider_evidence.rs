@@ -28,5 +28,5 @@ mod recorded;
 pub use recorded::RecordedProviderBoundAttestation;
 pub(crate) use recorded::{RecordedProviderBoundInputs, verify_recorded_provider_bound};
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests;

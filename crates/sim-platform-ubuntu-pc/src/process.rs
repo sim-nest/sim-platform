@@ -368,7 +368,7 @@ fn group_exists(pgid: u32) -> bool {
         })
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
     use sim_lib_exec::{ArgAtom, ProcessBudget, SealedBindings};

@@ -1,6 +1,6 @@
 [package]
 name = "sim-platform-ubuntu-pc"
-version = "0.3.2"
+version = "0.3.3"
 edition.workspace = true
 license.workspace = true
 readme = "README.md"
@@ -14,6 +14,9 @@ role = "platform-capsule"
 [[bin]]
 name = "sim-ubuntu-catalog-worker"
 path = "src/catalog_worker.rs"
+
+[features]
+test-support = []
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

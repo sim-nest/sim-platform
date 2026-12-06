@@ -11,7 +11,7 @@ use sim_codec_binary::{
 };
 use sim_kernel::{CodecId, ContentId, Datum, Symbol};
 use std::io;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use {sim_codec_binary::encode_frame, sim_kernel::Expr};
 
 #[path = "post_terminal_request.rs"]
@@ -139,7 +139,7 @@ impl VerifiedPostTerminalEvidence {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn encode_post_terminal_evidence(
     startup: &Datum,
     final_volume: &Datum,
@@ -586,7 +586,7 @@ pub(crate) fn volume_selection(value: &Datum) -> io::Result<&Datum> {
     field_io(fields, "selection")
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn node(values: Vec<(&str, Datum)>) -> Datum {
     Datum::Node {
         tag: Symbol::qualified("local-check", SCHEMA),

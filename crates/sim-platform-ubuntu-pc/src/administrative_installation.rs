@@ -124,9 +124,9 @@ pub(crate) use job::{JobMode, JobSelection, ReadOnlyTreeCustody};
 mod controller;
 pub(crate) use controller::{configured_identity, controller_request_frame};
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) mod job_fixture;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use job_fixture::{
     INTERPOLATED_SCRIPT as TEST_INTERPOLATED_SCRIPT, OWNER_MANIFEST as TEST_OWNER_MANIFEST,
     lifecycle_checkout_job as test_lifecycle_checkout_job, lifecycle_job as test_lifecycle_job,
@@ -137,7 +137,7 @@ pub(crate) use job_fixture::{
     pinned_job_selection as test_pinned_job_selection,
 };
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn test_configuration_fixture() -> Vec<u8> {
     let value = boot_data::node(
         "native-administrative-installation-v1",
@@ -160,5 +160,5 @@ pub(crate) fn test_configuration_fixture() -> Vec<u8> {
         .0
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use controller::test_policy_configuration;

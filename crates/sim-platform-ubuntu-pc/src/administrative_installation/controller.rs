@@ -130,7 +130,7 @@ pub(crate) fn controller_request_frame(request: &LocalCheckRequest) -> io::Resul
     Ok(frame)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn test_policy_configuration(request: &LocalCheckRequest, uid: u32) -> Vec<u8> {
     sim_codec_binary::encode_frame(&Expr::from(boot_data::node(
         "native-administrative-controller-v1",

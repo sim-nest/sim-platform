@@ -552,7 +552,7 @@ fn basis(reused: u64, denominator: u64) -> u16 {
     u16::try_from(points).unwrap_or(10_000)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::{LEAVES, WORKER, claim_is_false, execute_native_proof, scenario};
 

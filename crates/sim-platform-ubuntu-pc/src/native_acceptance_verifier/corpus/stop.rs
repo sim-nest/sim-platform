@@ -145,7 +145,7 @@ impl OperationLocalStopDefinition {
         &self.canonical
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn with_acceptance_for_test(
         mut self,
         role: OperationLocalStopRole,
@@ -157,7 +157,7 @@ impl OperationLocalStopDefinition {
         self
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn with_binding_for_test(
         mut self,
         role: OperationLocalStopRole,

@@ -12,7 +12,7 @@
 //! the workspace is emptied. Writers build these records only through this
 //! module and readers validate them only through this module.
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use super::node;
 use super::{ContentId, Datum, Result, Symbol, exact_node, field, invalid};
 use evidence_exec::{CommandSpec, OutputState, RetainedOutputImage};
@@ -32,7 +32,7 @@ pub(crate) fn declared_outputs(command: &CommandSpec) -> Vec<(String, String)> {
 
 /// Builds `native-workspace-checkout-v1` from the copied contents and the
 /// pre-images observed after copying.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn checkout_datum(
     command: &CommandSpec,
     contents: &[ContentId],
@@ -68,7 +68,7 @@ pub(crate) fn checkout_datum(
 }
 
 /// Builds the image vector over every declared output, in contract order.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn images_datum(command: &CommandSpec, images: &[OutputImage]) -> Datum {
     Datum::Vector(
         declared_outputs(command)
@@ -88,7 +88,7 @@ pub(crate) fn images_datum(command: &CommandSpec, images: &[OutputImage]) -> Dat
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn image_datum(image: &OutputImage) -> Datum {
     match image {
         RetainedOutputImage::Absent => {
@@ -281,7 +281,7 @@ pub(crate) fn output_mutation(
     (!changes.is_empty()).then_some(changes)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(super) fn content_datum(id: &ContentId) -> Datum {
     node(
         "content-id-v1",
@@ -309,7 +309,7 @@ pub(super) fn content(value: &Datum) -> Result<ContentId> {
     Ok(ContentId::from_bytes(algorithm.clone(), digest))
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
     use evidence_exec::{OutputContract, OutputExpectation};

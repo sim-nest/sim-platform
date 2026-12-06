@@ -278,12 +278,12 @@ fn invalid(message: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.into())
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) const OBSERVER_UNIT: &str = "observer.service";
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) const OBSERVER_INVOCATION: &str = "22222222222222222222222222222222";
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn matching_frames() -> (Vec<u8>, Vec<u8>) {
     let (job, command, _) = crate::administrative_installation::test_lifecycle_job(
         evidence_exec::OutputContract::new([0], vec![]).unwrap(),
@@ -291,17 +291,17 @@ pub(crate) fn matching_frames() -> (Vec<u8>, Vec<u8>) {
     (job, service_frame(&command, "0"))
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_argument(argument: &str) -> Vec<u8> {
     service_frame(&delivery(argument, None, true), "0")
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_without_stdin() -> Vec<u8> {
     service_frame(&delivery("--version", None, false), "0")
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_host_guest_path() -> Vec<u8> {
     service_frame(
         &delivery(
@@ -316,12 +316,12 @@ pub(crate) fn service_with_host_guest_path() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_status(status: &str) -> Vec<u8> {
     service_frame(&delivery("--version", None, true), status)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_per_process_cpu() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -334,7 +334,7 @@ pub(crate) fn service_with_per_process_cpu() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_logical_quota() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -350,7 +350,7 @@ pub(crate) fn service_with_logical_quota() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_idempotent_replay() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -361,7 +361,7 @@ pub(crate) fn service_with_idempotent_replay() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_different_environment() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -377,7 +377,7 @@ pub(crate) fn service_with_different_environment() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_different_exit_code() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -391,7 +391,7 @@ pub(crate) fn service_with_different_exit_code() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_delivered_checkout() -> Vec<u8> {
     let (_, command, _) = crate::administrative_installation::test_lifecycle_checkout_job(
         evidence_exec::OutputContract::new([0], vec![]).expect("exit code"),
@@ -399,7 +399,7 @@ pub(crate) fn service_with_delivered_checkout() -> Vec<u8> {
     service_frame(&command, "0")
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_scratch_cleanup() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -410,7 +410,7 @@ pub(crate) fn service_with_scratch_cleanup() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_best_effort_memory() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -429,7 +429,7 @@ pub(crate) fn service_with_best_effort_memory() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_larger_stdin_cap() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -439,7 +439,7 @@ pub(crate) fn service_with_larger_stdin_cap() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_different_launcher() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -450,7 +450,7 @@ pub(crate) fn service_with_different_launcher() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_different_process_count() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -460,7 +460,7 @@ pub(crate) fn service_with_different_process_count() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_different_charged_memory() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -470,7 +470,7 @@ pub(crate) fn service_with_different_charged_memory() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn service_with_smaller_allocated_quota() -> Vec<u8> {
     service_frame(
         &command_with(|datum| {
@@ -481,14 +481,14 @@ pub(crate) fn service_with_smaller_allocated_quota() -> Vec<u8> {
     )
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn command_with(mutate: impl FnOnce(&mut Datum)) -> CommandSpec {
     let mut datum = delivery("--version", None, true).canonical_datum();
     mutate(&mut datum);
     CommandSpec::from_datum(&datum).expect("coherent delivered command")
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn nested_mut<'a>(value: &'a mut Datum, path: &[&str]) -> &'a mut Datum {
     let mut current = value;
     for name in path {
@@ -497,7 +497,7 @@ fn nested_mut<'a>(value: &'a mut Datum, path: &[&str]) -> &'a mut Datum {
     current
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn field_mut<'a>(value: &'a mut Datum, name: &str) -> &'a mut Datum {
     let Datum::Node { fields, .. } = value else {
         panic!("node");
@@ -509,7 +509,7 @@ fn field_mut<'a>(value: &'a mut Datum, name: &str) -> &'a mut Datum {
         .1
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn u64_number(value: u64) -> Datum {
     Datum::Number(sim_kernel::NumberLiteral {
         domain: Symbol::qualified("numbers", "u64"),
@@ -517,12 +517,12 @@ fn u64_number(value: u64) -> Datum {
     })
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn delivery(argument: &str, read_only: Option<(&str, &str)>, stdin: bool) -> CommandSpec {
     crate::administrative_installation::job_fixture::delivery_command(argument, read_only, stdin)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn service_frame(command: &CommandSpec, status: &str) -> Vec<u8> {
     let datum = crate::boot_data::node(
         "delivered-service-v1",

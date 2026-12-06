@@ -15,14 +15,14 @@ use std::path::PathBuf;
 pub(super) struct StartupSelection {
     pub installation: PathBuf,
     pub journal: PathBuf,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub parent: String,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub supervisor: String,
     pub query_name: String,
     pub parent_limits: CgroupV2Limits,
     pub query_limits: CgroupV2Limits,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub timeout_ms: u64,
     pub volume: Option<super::volume::VolumeSelection>,
     pub job: Option<PathBuf>,
@@ -30,7 +30,7 @@ pub(super) struct StartupSelection {
     pub projection_boundary: Option<PathBuf>,
     pub projection_controller: Option<PathBuf>,
     pub controller: Option<PathBuf>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub service_start: Option<PathBuf>,
     pub historical: Option<super::historical::HistoricalSelection>,
     pub acceptance: Option<super::acceptance::Selection>,
@@ -147,7 +147,7 @@ impl StartupSelection {
         let parent = text("parent")?;
         let supervisor = text("supervisor")?;
         let timeout_ms = timeout(fields)?;
-        #[cfg(not(test))]
+        #[cfg(not(any(test, feature = "test-support")))]
         let _ = (parent, supervisor, timeout_ms, service_start);
         Self {
             acceptance: None,
@@ -157,17 +157,17 @@ impl StartupSelection {
             projection_boundary,
             projection_controller,
             controller,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             service_start,
             historical,
             installation: selected_path(fields, "installation")?,
             journal: selected_path(fields, "journal")?,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             parent,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             supervisor,
             query_name: text("query-name")?,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             timeout_ms,
             parent_limits: limits(boot_data::field(fields, "parent-limits").map_err(data_error)?)?,
             query_limits: limits(boot_data::field(fields, "query-limits").map_err(data_error)?)?,
@@ -292,7 +292,7 @@ fn limits(value: &Datum) -> io::Result<CgroupV2Limits> {
     Ok(limits)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) mod tests {
     use super::*;
     mod acceptance;

@@ -20,5 +20,5 @@ include!("lifecycle/part_02.rs");
 
 include!("lifecycle/part_03.rs");
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) mod tests;

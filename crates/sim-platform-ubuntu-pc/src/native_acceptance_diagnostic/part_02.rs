@@ -89,7 +89,7 @@ pub(crate) use startup::{
     validate_terminalized_incomplete_startup_snapshot,
 };
 // The one-process relation is used inside `startup`; the verifier tests reach it here.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use startup::validate_same_volume_owner;
 
 fn validate_journal_rows(value: &Datum) -> Result<()> {

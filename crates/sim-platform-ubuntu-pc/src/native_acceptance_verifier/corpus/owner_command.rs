@@ -87,7 +87,7 @@ impl OperationLocalOwnerCommandDefinition {
         &self.identity
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn with_validation_acceptance_for_test(mut self, acceptance: ContentId) -> Self {
         self.validation.0 = acceptance;
         self
@@ -257,7 +257,7 @@ fn validation_proves_owner_gates(command: &evidence_exec::CommandSpec) -> bool {
         .is_ok()
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod owner_gates_tests {
     use super::validation_proves_owner_gates;
     use evidence_exec::OutputContract;

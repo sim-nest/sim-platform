@@ -23,7 +23,7 @@ include!("native_acceptance_diagnostic/part_01.rs");
 
 include!("native_acceptance_diagnostic/part_02.rs");
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod decode_limit_tests {
     #[test]
     fn a_diagnostic_frame_admits_a_maximal_measured_tree_manifest() {

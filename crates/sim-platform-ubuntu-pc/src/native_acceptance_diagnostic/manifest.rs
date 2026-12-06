@@ -14,7 +14,7 @@
 use super::{ContentId, Datum, Result, exact_node, field, invalid, node};
 use evidence_exec::{CommandInvocation, CommandSpec};
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use evidence_exec::ManifestSelection;
 
 /// Extracts the selected string field from a TOML owner manifest.
@@ -26,7 +26,7 @@ use evidence_exec::ManifestSelection;
 /// # Errors
 /// Refuses non-UTF-8 or invalid TOML, a missing or non-array table, zero or
 /// several matching entries, and a missing or non-string field.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn extract_manifest_field(
     bytes: &[u8],
     selection: &ManifestSelection,
@@ -62,7 +62,7 @@ pub(crate) fn interpreter_script(command: &CommandSpec) -> Result<&[u8]> {
 }
 
 /// Builds `native-manifest-command-v1`.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn manifest_command_datum(
     selection: &ManifestSelection,
     manifest: &ContentId,
@@ -217,7 +217,7 @@ pub(crate) fn validate_owner_gates_script(script: &[u8]) -> Result<()> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod gates_tests {
     use super::validate_owner_gates_script as gates;
 
@@ -272,7 +272,7 @@ mod gates_tests {
 /// manifest, so an installed script that differs from its field is the one
 /// remaining way a check could run bytes other than the owner's command.
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) struct ManifestRefusal {
     selection: ManifestSelection,
     manifest: ContentId,
@@ -280,7 +280,7 @@ pub(crate) struct ManifestRefusal {
     script: ContentId,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl ManifestRefusal {
     /// Types the mismatch of `field` and `script` read from `manifest`.
     ///
@@ -328,7 +328,7 @@ impl ManifestRefusal {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl std::fmt::Display for ManifestRefusal {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
@@ -339,7 +339,7 @@ impl std::fmt::Display for ManifestRefusal {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl std::error::Error for ManifestRefusal {}
 
 /// Builds `native-owner-refusal-cut-v1`: the observation cut of an
@@ -435,12 +435,12 @@ pub(crate) fn validate_owner_refusal(
     })
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn content_datum(id: &ContentId) -> Datum {
     super::checkout::content_datum(id)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
 

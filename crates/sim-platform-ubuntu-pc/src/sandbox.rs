@@ -395,7 +395,7 @@ impl ReadOnlyTreeLimits {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use super::*;
     use sim_lib_exec::{

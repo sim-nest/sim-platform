@@ -251,7 +251,7 @@ fn required() -> Vec<(SandboxControl, SandboxRequirement)> {
     .collect()
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod tests {
     use std::fs;
     use std::path::Path;

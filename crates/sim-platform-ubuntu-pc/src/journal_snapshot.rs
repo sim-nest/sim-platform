@@ -95,10 +95,10 @@ fn snapshot(port: Arc<MemoryHostDirPort>) -> Result<VerifiedSnapshot> {
     Ok(Journal::new(backend).verified_snapshot()?)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 fn render_snapshot(port: Arc<MemoryHostDirPort>, maximum: usize) -> Result<String> {
     render::snapshot(&snapshot(port)?, maximum.min(OUTPUT_BYTES))
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) mod tests;

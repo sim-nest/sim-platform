@@ -111,7 +111,7 @@ const POST_GATE_SITE_CAUSES: [(&str, &str); 4] = [
 /// Number of common rows before `administrative-entry-observed`.
 const REFUSED_PREFIX_ROWS: usize = 14;
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 const STARTUP_PREPARATION_PREFIX: &[&str] = &[
     "administrative-controller-enable-intent",
     "administrative-controller-enable-observed",
@@ -383,7 +383,7 @@ fn consumed_startup_installation_configuration(value: &Datum) -> Result<&[u8]> {
 /// the selected target nor turns a partial journal into replay, native, or M5
 /// authority. The enclosing owner must independently join the installed target
 /// terminal and the successful observer terminal.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) fn validate_startup_preparation_progress(
     snapshot: &VerifiedSnapshot,
     expected_configuration: &[u8],
