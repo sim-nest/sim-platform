@@ -4,11 +4,18 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 /// Four-role baseline before stop, formatter, owner, and refusal admission.
+#[must_use]
 pub fn operation_local_baseline_corpus() -> VerifiedOperationLocalCorpus {
     baseline_with_terminal_domains()
 }
 
 /// Corpus whose admitted native roles account for every operation-local fact.
+///
+/// # Panics
+///
+/// Panics when a stop, formatter, owner-command, or refusal specimen fails
+/// its verified admission.
+#[must_use]
 pub fn operation_local_corpus_with_every_role() -> VerifiedOperationLocalCorpus {
     let mut corpus = baseline_with_terminal_domains();
     corpus
