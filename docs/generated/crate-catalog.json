@@ -201,6 +201,7 @@
       "readme": "crates/sim-platform-ubuntu-pc/README.md",
       "root": "crates/sim-platform-ubuntu-pc",
       "target_kinds": [
+        "bin",
         "lib",
         "test"
       ]
