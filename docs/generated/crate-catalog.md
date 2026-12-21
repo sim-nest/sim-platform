@@ -21,7 +21,7 @@ Generated from Cargo metadata by `xtask crate-catalog v1`.
 | `sim-platform-midi` | `true` | `lib` | Native MIDI realization for SIM platform capsules. |
 | `sim-platform-model` | `true` | `bin, lib, test` | Fictional platform records for deterministic SIM tests. |
 | `sim-platform-sqlite` | `true` | `lib` | Attesting SQLite relation capsule for SIM. |
-| `sim-platform-ubuntu-pc` | `true` | `lib, test` | Ubuntu PC reference platform capsule. |
+| `sim-platform-ubuntu-pc` | `true` | `bin, lib, test` | Ubuntu PC reference platform capsule. |
 | `sim-platform-ubuntu-rpi` | `false` | `lib, test` | Ubuntu Raspberry Pi platform capsule. |
 | `sim-platform-wasi` | `false` | `lib` | Least-authority WASI component capsule for SIM. |
 | `sim-platform-web-shell` | `false` | `bin` | Native Linux process capsule for the host-neutral SIM web shell. |
