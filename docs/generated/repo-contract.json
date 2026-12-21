@@ -1176,18 +1176,18 @@
         }
       }
     },
-    "generation_timestamp": "2026-12-21T21:13:28+01:00",
+    "generation_timestamp": "2026-12-22T00:06:37+01:00",
     "generator": "xtask repo-contract v1",
-    "git_commit": "22d8020cdd67013e666253e9146eccc0d77d928a",
+    "git_commit": "356b7a047fd134f3a8b9b7a9f28097f15a020e23",
     "regeneration_command": "cargo run -p xtask -- simdoc",
     "repo": "sim-platform",
     "schema": "sim.provenance.v1",
-    "source_commit": "22d8020cdd67013e666253e9146eccc0d77d928a",
+    "source_commit": "356b7a047fd134f3a8b9b7a9f28097f15a020e23",
     "source_remote": "https://github.com/sim-nest/sim-platform",
     "validation_commands": [
       "cargo run -p xtask -- simdoc --check"
     ],
-    "workspace_hash": "5f0ce9be08f5dbb4",
+    "workspace_hash": "34efeb743c483262",
     "workspace_hash_algorithm": "fnv1a64",
     "workspace_hash_input_count": 278,
     "workspace_hash_inputs": [
