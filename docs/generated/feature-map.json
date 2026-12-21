@@ -91,7 +91,13 @@
       "package": "sim-platform-sqlite"
     },
     {
-      "features": [],
+      "features": [
+        {
+          "edges": [],
+          "name": "test-support",
+          "workspace_edges": []
+        }
+      ],
       "group": "workspace",
       "package": "sim-platform-ubuntu-pc"
     },
